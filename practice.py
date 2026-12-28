@@ -1,29 +1,20 @@
 from bs4 import BeautifulSoup
 
 html = """
-<html>
-    <body>
-
-        <h1 class="product-name">Sony Headphones</h1>
-
-        <p class="price">₹4,999</p>
-
-        <p class="rating">4.3 stars</p>
-
-        <p id="availability">In Stock</p>
-
-    </body>
-</html>
+<p class="price_color">£51.77</p>
+<p class="instock availability">In stock (22 available)</p>
+<p class="star-rating Three"></p>
+<h1>A Light in the Attic</h1>
 """
 
 soup = BeautifulSoup(html, "html.parser")
 
-name = soup.select_one(".product-name")
-price = soup.select_one(".price")
-rating = soup.select_one(".rating")
-availability = soup.select_one("#availability")
+title = soup.select_one("h1").get_text(strip=True)
+price = soup.select_one(".price_color").get_text(strip=True)
+availability = soup.select_one(".instock.availability").get_text(strip=True)
+rating = soup.select_one(".star-rating")["class"][1]
 
-print("Product:", name.get_text(strip=True))
-print("Price:", price.get_text(strip=True))
-print("Rating:", rating.get_text(strip=True))
-print("Availability:", availability.get_text(strip=True))
+print("Title:", title)
+print("Price:", price)
+print("Availability:", availability)
+print("Rating:", rating)

@@ -2,6 +2,8 @@ import requests
 
 def fetch_page(url):
     response = requests.get(url, timeout=15)
+    
+    response.encoding = "utf-8"
 
     response.raise_for_status()
 
