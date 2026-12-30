@@ -1,20 +1,52 @@
+from fetch import fetch_page
 from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+import csv
 
-html = """
-<p class="price_color">£51.77</p>
-<p class="instock availability">In stock (22 available)</p>
-<p class="star-rating Three"></p>
-<h1>A Light in the Attic</h1>
-"""
+url = "https://books.toscrape.com/"
 
-soup = BeautifulSoup(html, "html.parser")
+all_products = []
 
-title = soup.select_one("h1").get_text(strip=True)
-price = soup.select_one(".price_color").get_text(strip=True)
-availability = soup.select_one(".instock.availability").get_text(strip=True)
-rating = soup.select_one(".star-rating")["class"][1]
+while url:
 
-print("Title:", title)
-print("Price:", price)
-print("Availability:", availability)
-print("Rating:", rating)
+    print("Scraping:", url)
+
+    html = fetch_page(url)
+
+    soup = BeautifulSoup(html, "html.parser")
+
+    products = soup.find_all("article", class_="product_pod")
+
+    for product in products:
+
+        name = product.find("h3").find("a")["title"]
+
+        price = product.find("p", class_="price_color").get_text(strip=True)
+
+        product_info = {
+            "name": name,
+            "price": price
+        }
+
+        all_products.append(product_info)
+
+    next_page = soup.select_one("li.next a")
+
+    if next_page:
+        url = urljoin(url, next_page["href"])
+    else:
+        url = None
+
+print("Total products scraped:", len(all_products))
+
+with open("all_products.csv", "w", newline="", encoding="utf-8-sig") as file:
+
+    writer = csv.DictWriter(file, fieldnames=["name", "price"])
+
+    writer.writeheader()
+
+    writer.writerows(all_products)
+
+print("All products saved successfully!")
+
+print("Total products scraped:", len(all_products))
