@@ -1,4 +1,5 @@
 from fetch import fetch_page
+from parser import parse_products
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import csv
@@ -13,22 +14,11 @@ while url:
 
     html = fetch_page(url)
 
+    products = parse_products(html)
+
+    all_products.extend(products)
+
     soup = BeautifulSoup(html, "html.parser")
-
-    products = soup.find_all("article", class_="product_pod")
-
-    for product in products:
-
-        name = product.find("h3").find("a")["title"]
-
-        price = product.find("p", class_="price_color").get_text(strip=True)
-
-        product_info = {
-            "name": name,
-            "price": price
-        }
-
-        all_products.append(product_info)
 
     next_page = soup.select_one("li.next a")
 
@@ -48,5 +38,3 @@ with open("all_products.csv", "w", newline="", encoding="utf-8-sig") as file:
     writer.writerows(all_products)
 
 print("All products saved successfully!")
-
-print("Total products scraped:", len(all_products))
